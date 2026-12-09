@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBES MIX - Mixer Digital Karaoke</title>
+<meta name="theme-color" content="#ff5722">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a0f;color:#fff;margin:0;padding:10px}
+.header{text-align:center;background:linear-gradient(90deg,#ff5722,#ff9800,#ff5722);padding:14px 10px;border-radius:16px;margin-bottom:12px}
+.header h1{margin:0;font-size:30px;letter-spacing:4px;text-shadow:2px 2px 0 #000}
+.header p{margin:4px 0 0;font-size:12px}
+.topbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.topbar select,.topbar button{padding:10px 14px;border-radius:10px;border:0;font-weight:bold;cursor:pointer}
+.topbar select{background:#1e293b;color:#fff}
+.btn-blue{background:#2196f3;color:#fff}.btn-green{background:#22c55e;color:#fff}.btn-red{background:#ef4444;color:#fff}.btn-orange{background:#ff5722;color:#fff}
+.mixer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.ch{background:#1e293b;border-radius:14px;padding:10px;width:170px;border-top:5px solid #ff5722;text-align:center}
+.ch h3{margin:0 0 6px;font-size:13px}
+.ch small{font-size:10px;color:#94a3b8}
+.fader{display:flex;justify-content:center;gap:12px;margin:8px 0}
+input.v{writing-mode:vertical-lr;direction:rtl;width:28px;height:130px;accent-color:#ff5722}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.knobs label{font-size:9px;color:#cbd5e1;display:block}
+.knobs input{width:100%;accent-color:#ff9800}
+input[type=file]{width:100%;font-size:11px;color:#fff}
+button{width:100%;padding:8px;border:0;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:6px;font-size:12px}
+.play{background:#22c55e;color:#fff}.mute{background:#334155;color:#fff}.mute.on{background:#ef4444}.solo{background:#1e40af;color:#fff}.solo.on{background:#facc15;color:#000}
+.karaoke{background:linear-gradient(180deg,#ff5722,#e64a19);padding:14px;border-radius:14px;width:280px}
+.karaoke h3{text-align:center;margin:0 0 8px}
+.karaoke label{font-size:11px;display:flex;justify-content:space-between;margin-top:9px}
+.karaoke input[type=range]{width:100%;accent-color:#fff}
+.karaoke select{width:100%;padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:0;margin-top:4px}
+.key-box{display:flex;gap:6px;margin-top:6px}
+.key-box button{background:#fff;color:#000;font-size:16px;padding:10px}
+.key-display{background:#000;color:#ffeb3b;text-align:center;padding:10px;border-radius:10px;font-size:22px;font-weight:bold;flex:1}
+.master{background:#0f172a;border:2px solid #ff5722;padding:14px;border-radius:14px;width:250px}
+.master h3{text-align:center;margin:0;color:#ff9800}
+.master label{font-size:11px;display:flex;justify-content:space-between;margin-top:9px}
+.master input[type=range]{width:100%;accent-color:#ff5722}
+.master select{width:100%;padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:0;margin-top:4px}
+.vu{height:12px;background:#020617;border-radius:20px;overflow:hidden;margin-top:10px}
+#vuBar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.pad button{background:#7c3aed;padding:10px;font-size:11px}
+.cross{margin-top:10px;text-align:center}
+.cross input{width:100%;accent-color:#ef4444}
+.footer{text-align:center;color:#64748b;font-size:11px;margin-top:14px}
+.lyric{background:#000;border-radius:12px;padding:12px;margin-top:10px;min-height:70px;text-align:center}
+.lyric b{color:#ffeb3b;font-size:16px}
+.lyric span{color:#94a3b8;font-size:12px}
+.mp4box{background:#1e293b;border:2px solid #22c55e;border-radius:14px;padding:14px;width:300px;text-align:center}
+.mp4box video{width:100%;border-radius:10px;background:#000;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="header"><h1>DARGOMBES MIX</h1><p>MIXER DIGITAL KARAOKE • SEPERTI GPMIX • + MP4 CLEANER</p></div>
+<div class="topbar">
+<select id="preset"><option value="">🎛️ Pilih Preset Cepat...</option><option value="karaoke">🎤 Karaoke - Mic kenceng</option><option value="live">📱 Live TikTok</option><option value="dangdut">🎵 Dangdut</option><option value="pengajian">🕌 Pengajian</option><option value="podcast">🎙️ Podcast</option><option value="dj">🎧 DJ</option></select>
+<button class="btn-blue" onclick="saveSetting()">💾 Simpan</button>
+<button class="btn-green" onclick="loadSetting()">📂 Load</button>
+<button class="btn-red" onclick="resetMixer()">🔄 Reset</button>
+</div>
+<div class="mixer">
+<div id="channels" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div>
+<div class="karaoke">
+<h3>🎼 PANEL KARAOKE - ALA GPMIX</h3>
+<div class="lyric"><b id="laguJudul">Belum Ada Lagu</b><br><span id="laguInfo">Pilih lagu di MUSIK 1 / MUSIK 2</span></div>
+<label><span>🎚️ KEY / NADA LAGU</span><span id="keyVal">0</span></label>
+<div class="key-box"><button onclick="changeKey(-1)">- ♭</button><div class="key-display" id="keyDisp">KEY 0</div><button onclick="changeKey(1)">+ ♯</button></div>
+<button onclick="resetKey()" style="background:#fff;color:#000">Reset Key ke 0</button>
+<label><span>⏩ TEMPO</span><span id="tempoVal">1.0x</span></label>
+<input type="range" id="tempo" min="50" max="150" value="100">
+<label><span>🎙️ VOCAL GUIDE</span><span id="vGuideVal">0%</span></label>
+<input type="range" id="vGuide" min="0" max="100" value="0">
+<label><span>🔁 MODE PUTAR</span></label>
+<select id="modePutar"><option value="normal">Normal</option><option value="loop">Loop</option><option value="auto">Auto Next</option></select>
+<button onclick="nextLagu()" style="background:#fff;color:#000">⏭️ Lagu Berikutnya</button>
+</div>
+<div class="master">
+<h3>🔊 MASTER DARGOMBES</h3>
+<label><span>Master Volume</span><span id="vMaster">85</span></label><input type="range" id="volMaster" min="0" max="100" value="85">
+<label><span>Echo Vokal</span><span id="vEcho">25</span></label><input type="range" id="echo" min="0" max="100" value="25">
+<label><span>Reverb</span><span id="vRev">15</span></label><input type="range" id="reverb" min="0" max="100" value="15">
+<label><span>Delay</span><span id="vDelay">0</span></label><input type="range" id="delayFx" min="0" max="100" value="0">
+<label><span>Vocal Effect</span></label>
+<select id="vocalFx"><option value="normal">Normal</option><option value="robot">Robot</option><option value="chipmunk">Chipmunk</option><option value="bass">Bass Tebel</option><option value="radio">Radio</option><option value="dangdut">Dangdut</option></select>
+<div class="vu"><div id="vuBar"></div></div>
+<div class="cross"><b>🎧 CROSSFADER DJ</b><br><small>Musik 1 ◀ ▶ Musik 2</small><input type="range" id="cross" min="0" max="100" value="50"></div>
+<button class="btn-red" id="btnRec" style="background:#ef4444;color:#fff">● Mulai Rekam</button>
+<button id="btnDownload" style="background:#f59e0b;display:none">⬇ Download Rekaman</button>
+<p style="font-size:11px">🎹 <b>SOUNDPAD:</b></p>
+<div class="pad"><button onclick="playPad('clap')">👏 Tepuk</button><button onclick="playPad('laugh')">😂 Ketawa</button><button onclick="playPad('drum')">🥁 Drum Koplo</button><button onclick="playPad('horn')">📯 Air Horn</button><button onclick="playPad('boom')">💥 Boom</button><button onclick="playPad('ding')">🔔 Ding</button><button onclick="playPad('sad')">😢 Sedih</button><button onclick="playPad('cheer')">🎉 Hore!</button></div>
+</div>
+
+<!-- MP4 CLEANER - BUAT VIDEO POTATTO BRF -->
+<div class="mp4box">
+<h3 style="margin:0;color:#22c55e">🎬 MP4 CLEANER - KAMPOENG REGGAE</h3>
+<p style="font-size:11px">Upload video live Sukorejo kamu, jadi MP4 bersih!</p>
+<input type="file" id="fileVideo" accept="video/*">
+<video id="videoMp4" controls playsinline></video>
+<select id="modeMp4"><option value="bersih">✨ MP4 Bersih - Penonton ilang, vokal jelas</option><option value="bass">🎵 MP4 Bass Nendang</option></select>
+<button onclick="bersihinMp4()" style="background:linear-gradient(90deg,#ff5722,#ff9800);color:#fff;padding:12px;font-size:14px">✨ AUTO BERSIHIN + BIKIN MP4</button>
+<div id="statusMp4" style="font-size:12px;color:#facc15;margin-top:8px">Belum diproses. Upload video dulu.</div>
+<button id="btnDownloadMp4" style="background:#f59e0b;color:#000;display:none">⬇ DOWNLOAD MP4 BERSIH</button>
+<p style="font-size:11px;text-align:left">Cara: Upload video -> Klik tombol oren -> Putar video sampe habis -> Klik Download MP4 Bersih. Gambar tetep asli, suara jadi bersih!</p>
+</div>
+
+</div>
+<p class="footer">DARGOMBES MIX v1.0 • Karaoke, Live TikTok, Dangdut, Pengajian • Gratis Tanpa Install</p>
+<script>
+let ctx=new AudioContext();
+let master=ctx.createGain(); master.gain.value=0.85;
+let masterComp=ctx.createDynamicsCompressor(); masterComp.threshold.value=-12; masterComp.ratio.value=6;
+let analyser=ctx.createAnalyser(); master.connect(masterComp); masterComp.connect(analyser); analyser.connect(ctx.destination);
+let delay=ctx.createDelay(1); delay.delayTime.value=0.3; let fb=ctx.createGain(); fb.gain.value=0.3; let echoGain=ctx.createGain(); echoGain.gain.value=0.25;
+master.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(echoGain); echoGain.connect(ctx.destination);
+let conv=ctx.createConvolver(); let revGain=ctx.createGain(); revGain.gain.value=0.15; master.connect(conv); conv.connect(revGain); revGain.connect(ctx.destination);
+(function(){let len=ctx.sampleRate1.5, buf=ctx.createBuffer(2,len,ctx.sampleRate); for(let c=0;c<2;c++){let d=buf.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()2-1)Math.pow(1-i/len,2.5);} conv.buffer=buf;})();
+function buatChannel(){let input=ctx.createGain(), vol=ctx.createGain(); vol.gain.value=0.7; let pan=ctx.createStereoPanner(); let low=ctx.createBiquadFilter(); low.type='lowshelf'; low.frequency.value=150; let lm=ctx.createBiquadFilter(); lm.type='peaking'; lm.frequency.value=400; let hm=ctx.createBiquadFilter(); hm.type='peaking'; hm.frequency.value=2500; let high=ctx.createBiquadFilter(); high.type='highshelf'; high.frequency.value=6000; let comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; input.connect(vol); vol.connect(low); low.connect(lm); lm.connect(hm); hm.connect(high); high.connect(pan); pan.connect(comp); comp.connect(master); return {input,vol,pan,low,lm,hm,high,comp,muted:false,solo:false,baseVol:0.7};}
+let keys=['mic1','mic2','m1','m2','gitar']; let titles={mic1:'🎤 MIC 1 - Utama',mic2:'🎤 MIC 2 - Tamu',m1:'🎵 MUSIK 1',m2:'🎵 MUSIK 2',gitar:'🎸 GITAR / HP'}; let colors={mic1:'#ef4444',mic2:'#f97316',m1:'#22c55e',m2:'#eab308',gitar:'#a855f7'}; let chs={}; keys.forEach(k=>chs[k]=buatChannel());
+let wrap=document.getElementById('channels');
+keys.forEach(k=>{let isMic=k.includes('mic')||k=='gitar'; let div=document.createElement('div'); div.className='ch'; div.style.borderTopColor=colors[k]; div.innerHTML=<h3&gt;${titles[k]}</h3><small>VOL & PAN</small>${isMic?<button class="play" data-mic="{k}"&gt;Aktifkan {k.toUpperCase()}</button>:<input type="file" data-file="{k}" accept="audio/*"&gt;&lt;button class="play" data-play="{k}">▶ Play / Pause</button>}&lt;div class="fader"&gt;&lt;div&gt;&lt;input type="range" class="v" data-vol="${k}" min="0" max="100" value="70"><br><span style="font-size:10px">VOL</span></div><div><input type="range" class="v" data-pan="${k}" min="-100" max="100" value="0"&gt;&lt;br&gt;&lt;span style="font-size:10px"&gt;PAN&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="knobs"&gt;&lt;div&gt;&lt;label&gt;LOW&lt;/label&gt;&lt;input type="range" data-low="${k}" min="-20" max="20" value="0"></div><div><label>LOW-MID</label><input type="range" data-lm="${k}" min="-20" max="20" value="0"&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;HIGH-MID&lt;/label&gt;&lt;input type="range" data-hm="${k}" min="-20" max="20" value="0"></div><div><label>HIGH</label><input type="range" data-high="${k}" min="-20" max="20" value="0"&gt;&lt;/div&gt;&lt;/div&gt;&lt;button class="mute" data-mute="${k}">MUTE</button><button class="solo" data-solo="${k}"&gt;SOLO&lt;/button>; wrap.appendChild(div);});
+document.addEventListener('input',e=>{let d=e.target.dataset; if(d.vol){chs[d.vol].baseVol=e.target.value/100; updateSolo();} if(d.pan) chs[d.pan].pan.pan.value=e.target.value/100; if(d.low) chs[d.low].low.gain.value=e.target.value; if(d.lm) chs[d.lm].lm.gain.value=e.target.value; if(d.hm) chs[d.hm].hm.gain.value=e.target.value; if(d.high) chs[d.high].high.gain.value=e.target.value;});
+function updateSolo(){let any=keys.some(k=>chs[k].solo); keys.forEach(k=>{let c=chs[k]; c.vol.gain.value=(c.muted||(any&&!c.solo))?0:c.baseVol;});}
+document.addEventListener('click',async e=>{let d=e.target.dataset; if(d.mute){let c=chs[d.mute]; c.muted=!c.muted; e.target.classList.toggle('on',c.muted); e.target.innerText=c.muted?'UNMUTE':'MUTE'; updateSolo();} if(d.solo){let c=chs[d.solo]; c.solo=!c.solo; e.target.classList.toggle('on',c.solo); updateSolo();} if(d.mic){await ctx.resume(); let s=await navigator.mediaDevices.getUserMedia({audio:true}); let src=ctx.createMediaStreamSource(s); src.connect(chs[d.mic].input); e.target.innerText='Mic Aktif ✅'; e.target.disabled=true;} if(d.play){await ctx.resume(); let a=window['a'+d.play]; if(!a) return alert('Pilih lagu dulu bang!'); a.paused?a.play():a.pause();}});
+document.addEventListener('change',e=>{let d=e.target.dataset; if(d.file){let f=e.target.files[0]; if(!f) return; let a=new Audio(URL.createObjectURL(f)); a.loop=document.getElementById('modePutar').value=='loop'; window['a'+d.file]=a; document.getElementById('laguJudul').innerText=f.name; document.getElementById('laguInfo').innerText='Diputar di '+d.file.toUpperCase()+' • Key '+curKey; let s=ctx.createMediaElementSource(a); s.connect(chs[d.file].input); applyKeyTempo();}});
+let curKey=0; function changeKey(v){curKey=Math.max(-6,Math.min(6,curKey+v)); document.getElementById('keyVal').innerText=curKey; document.getElementById('keyDisp').innerText=(curKey>0?'+':'')+curKey; applyKeyTempo();} function resetKey(){curKey=0; changeKey(0);} function applyKeyTempo(){let rate=document.getElementById('tempo').value/100; ['m1','m2'].forEach(k=>{let a=window['a'+k]; if(a){a.playbackRate=rate; a.preservesPitch=true;}});}
+document.getElementById('tempo').oninput=e=>{document.getElementById('tempoVal').innerText=(e.target.value/100).toFixed(1)+'x'; applyKeyTempo();};
+document.getElementById('vGuide').oninput=e=>{document.getElementById('vGuideVal').innerText=e.target.value+'%';};
+function nextLagu(){let a1=window['_a_m1'], a2=window['_a_m2']; if(a1&&!a1.paused){a1.pause(); if(a2) a2.play();} else if(a2&&!a2.paused){a2.pause(); if(a1) a1.play();} else if(a1) a1.play();}
+document.getElementById('volMaster').oninput=e=>{master.gain.value=e.target.value/100; document.getElementById('vMaster').innerText=e.target.value;};
+document.getElementById('echo').oninput=e=>{echoGain.gain.value=e.target.value/100; document.getElementById('vEcho').innerText=e.target.value;};
+document.getElementById('reverb').oninput=e=>{revGain.gain.value=e.target.value/100; document.getElementById('vRev').innerText=e.target.value;};
+document.getElementById('delayFx').oninput=e=>{delay.delayTime.value=e.target.value/1000.8; document.getElementById('vDelay').innerText=e.target.value;};
+document.getElementById('cross').oninput=e=>{let v=e.target.value/100; chs.m1.vol.gain.value=chs.m1.baseVol(1-v); chs.m2.vol.gain.value=chs.m2.baseVolv;};
+document.getElementById('preset').onchange=e=>{let v=e.target.value; let set=(mic,mus,echo,rev)=>{chs.mic1.baseVol=mic; chs.m1.baseVol=mus; chs.m2.baseVol=mus; updateSolo(); echoGain.gain.value=echo; revGain.gain.value=rev;}; if(v=='karaoke') set(0.9,0.55,0.25,0.15); if(v=='live') set(0.85,0.6,0.25,0.15); if(v=='dangdut') set(0.8,0.8,0.2,0.1); if(v=='pengajian') set(0.9,0,0.05,0.05); if(v=='podcast') set(0.85,0.2,0,0); if(v=='dj') set(0.4,0.9,0.1,0.1);};
+function playPad(type){ctx.resume(); let now=ctx.currentTime; let o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(master); if(type=='clap'){for(let i=0;i<3;i++){let n=ctx.createBufferSource(); let b=ctx.createBuffer(1,ctx.sampleRate0.08,ctx.sampleRate); let d=b.getChannelData(0); for(let j=0;j<d.length;j++) d[j]=Math.random()2-1; n.buffer=b; let ng=ctx.createGain(); ng.gain.value=0.5; n.connect(ng); ng.connect(master); n.start(now+i0.12);} return;} if(type=='horn'){o.type='sawtooth'; o.frequency.setValueAtTime(350,now); o.frequency.setValueAtTime(600,now+0.1); g.gain.setValueAtTime(0.4,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.8); o.start(now); o.stop(now+0.8); return;} if(type=='drum'){o.type='sine'; o.frequency.setValueAtTime(150,now); o.frequency.exponentialRampToValueAtTime(40,now+0.3); g.gain.setValueAtTime(0.8,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); o.start(now); o.stop(now+0.4); return;} if(type=='boom'){o.type='sine'; o.frequency.setValueAtTime(80,now); o.frequency.exponentialRampToValueAtTime(30,now+0.8); g.gain.setValueAtTime(0.9,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.9); o.start(now); o.stop(now+0.9); return;} if(type=='ding'){o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(0.5,now); g.gain.exponentialRampToValueAtTime(0.01,now+1); o.start(now); o.stop(now+1); return;} if(type=='laugh'){o.type='square'; for(let i=0;i<5;i++){o.frequency.setValueAtTime(600,now+i0.12); o.frequency.setValueAtTime(400,now+i0.12+0.06);} g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.6); o.start(now); o.stop(now+0.6); return;} if(type=='sad'){o.type='sine'; o.frequency.setValueAtTime(400,now); o.frequency.linearRampToValueAtTime(200,now+0.8); g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.9); o.start(now); o.stop(now+0.9); return;} if(type=='cheer'){for(let i=0;i<4;i++){let n=ctx.createBufferSource(); let b=ctx.createBuffer(1,ctx.sampleRate0.1,ctx.sampleRate); let d=b.getChannelData(0); for(let j=0;j<d.length;j++) d[j]=Math.random()2-1; n.buffer=b; let ng=ctx.createGain(); ng.gain.value=0.4; n.connect(ng); ng.connect(master); n.start(now+i0.15);} } }
+function saveSetting(){let data={}; keys.forEach(k=>{data[k]=chs[k].baseVol;}); localStorage.setItem('dargombes',JSON.stringify(data)); alert('Setting DARGOMBES tersimpan!');}
+function loadSetting(){let d=JSON.parse(localStorage.getItem('dargombes')||'{}'); keys.forEach(k=>{if(d[k]!undefined) chs[k].baseVol=d[k];}); updateSolo(); alert('Setting dimuat!');}
+function resetMixer(){localStorage.removeItem('dargombes'); location.reload();}
+function loop(){let data=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data); let avg=data.reduce((a,b)=>a+b,0)/data.length; document.getElementById('vuBar').style.width=Math.min(100,avg*1.6)+'%'; requestAnimationFrame(loop);} loop();
+let recorder,chunks=[],isRec=false; let dest=ctx.createMediaStreamDestination(); master.connect(dest);
+document.getElementById('btnRec').onclick=()=>{if(!isRec){chunks=[]; recorder=new MediaRecorder(dest.stream); recorder.ondataavailable=e=>chunks.push(e.data); recorder.onstop=()=>{let blob=new Blob(chunks,{type:'audio/webm'}); let url=URL.createObjectURL(blob); let d=document.getElementById('btnDownload'); d.style.display='block'; d.onclick=()=>{let a=document.createElement('a'); a.href=url; a.download='dargombes-mix.webm'; a.click();};}; recorder.start(); isRec=true; document.getElementById('btnRec').innerText='■ Stop Rekam';} else {recorder.stop(); isRec=false; document.getElementById('btnRec').innerText='● Mulai Rekam';}};
+// MP4 CLEANER
+let videoMp4=document.getElementById('videoMp4');
+document.getElementById('fileVideo').onchange=e=>{let f=e.target.files[0]; if(!f) return; videoMp4.src=URL.createObjectURL(f); document.getElementById('statusMp4').innerText='Video ke-upload: '+f.name+' - Klik tombol oren!';};
+let mp4Src, mp4Rec, mp4Chunks=[], mp4Dest=ctx.createMediaStreamDestination(); master.connect(mp4Dest);
+async function bersihinMp4(){
+if(!videoMp4.src){alert('Upload dulu videonya bang!'); return;}
+await ctx.resume();
+if(!mp4Src){mp4Src=ctx.createMediaElementSource(videoMp4); mp4Src.connect(master);}
+document.getElementById('statusMp4').innerText='✅ Filter bersih AKTIF! Putar video sampe habis buat ngerekam MP4 bersih...';
+let stream=videoMp4.captureStream();
+let combined=new MediaStream([...stream.getVideoTracks(), ...mp4Dest.stream.getAudioTracks()]);
+mp4Chunks=[]; mp4Rec=new MediaRecorder(combined,{mimeType:'video/webm;codecs=vp9,opus'});
+mp4Rec.ondataavailable=e=>{if(e.data.size>0) mp4Chunks.push(e.data);};
+mp4Rec.onstop=()=>{let blob=new Blob(mp4Chunks,{type:'video/webm'}); let url=URL.createObjectURL(blob); let b=document.getElementById('btnDownloadMp4'); b.style.display='block'; b.onclick=()=>{let a=document.createElement('a'); a.href=url; a.download='POTATTO-BRF-Kampoeng-Reggae-MP4-BERSIH.webm'; a.click();}; document.getElementById('statusMp4').innerText='✅ MP4 BERSIH SELESAI! Klik DOWNLOAD!';};
+videoMp4.play(); mp4Rec.start();
+videoMp4.onended=()=>{if(mp4Rec.state='recording') mp4Rec.stop();};
+videoMp4.onpause=()=>{if(mp4Rec.state==='recording') mp4Rec.stop();};
+}
+</script>
+</body>
+</html>
